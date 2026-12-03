@@ -175,8 +175,12 @@ async function getPdf() {
   btn.disabled = true; msg.className = 'msg muted'; msg.textContent = 'กำลังสร้างไฟล์ PDF…';
   try {
     const j = await api({ api: 'pdf', b: token });
-    msg.innerHTML = '<a href="' + esc(j.url) + '" target="_blank" rel="noopener">แตะที่นี่ถ้าไฟล์ไม่เปิดเอง</a>';
-    location.href = j.url;
+    // เปิดไฟล์ในตัวดู Google Drive (ใช้ได้ทั้งในแอป LINE และมือถือ มีปุ่มดาวน์โหลด/พิมพ์ในตัว)
+    const id = (/[?&]id=([\w-]+)/.exec(j.url) || [])[1];
+    const view = id ? 'https://drive.google.com/file/d/' + id + '/view' : j.url;
+    msg.className = 'msg';
+    msg.innerHTML = '<a class="btn btn-main" href="' + esc(view) + '" target="_blank" rel="noopener">เปิดดู / พิมพ์ PDF</a>' +
+                    '<a class="btn btn-sub" href="' + esc(j.url) + '">ดาวน์โหลดไฟล์ PDF</a>';
   } catch (e) {
     msg.className = 'msg err'; msg.textContent = '⚠ ' + e.message;
   } finally {
